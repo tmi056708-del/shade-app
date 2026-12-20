@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مساعد الفيديو اليومي</title>
+<meta name="claude:search" content="نموذج أولي لتطبيق جوال بالعربية يقترح فيديو يومياً بالذكاء الاصطناعي حسب ذوقك، ويعرض نصاً على الشاشة (Teleprompter) لتسجيل صوتك، ثم يحاكي التوليد والنشر. يحتوي على شاشات اليوم والتسجيل وربط الحسابات والأدوات. بتصميم داكن أو فاتح حسب الجهاز.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14111F">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F2FA;--card:#FFFFFF;--ink:#1B1530;--muted:#6B6482;--line:#DDD6EC;--acc:#E8335A;--acc-ink:#fff;--teal:#0E8F8D;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14111F;--card:#1F1A31;--ink:#F2EEFB;--muted:#A49DBB;--line:#352E4D;--acc:#FF5C7C;--acc-ink:#1B0A10;--teal:#3DD6D0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14111F;--card:#1F1A31;--ink:#F2EEFB;--muted:#A49DBB;--line:#352E4D;--acc:#FF5C7C;--acc-ink:#1B0A10;--teal:#3DD6D0;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Readex Pro',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;line-height:1.7}
+#app{max-width:460px;margin:0 auto;padding:20px 18px 110px}
+h1{font-size:1.5rem;margin:6px 0 4px;font-weight:700}
+h2{font-size:1.05rem;margin:22px 0 10px;font-weight:700}
+p{margin:0}
+.muted{color:var(--muted);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btn{background:var(--acc);color:var(--acc-ink);font-weight:700;padding:13px 18px;border-radius:14px;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 14px;border-radius:99px;border:1px solid var(--line);font-size:.88rem}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.idea{border-inline-start:5px solid var(--acc);border-radius:6px 18px 18px 6px}
+.task{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:14px;margin-bottom:10px}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.9rem;flex:none}
+.dot.done{background:var(--teal);border-color:var(--teal);color:#fff}
+.steps li{list-style:none;display:flex;gap:10px;align-items:center;padding:6px 0;color:var(--muted)}
+.steps{padding:0;margin:0}
+.steps li.on{color:var(--ink);font-weight:500}
+.steps li.ok{color:var(--teal)}
+.tele{height:46vh;min-height:260px;overflow:hidden;border-radius:20px;background:var(--card);border:1px solid var(--line);padding:30px 20px;font-size:1.65rem;line-height:2.1;font-weight:500;scroll-behavior:auto;position:relative}
+.tele::after{content:"";position:sticky;display:block;height:0}
+.wave{display:flex;align-items:center;justify-content:center;gap:4px;height:54px;margin:14px 0}
+.wave i{display:block;width:5px;height:6px;border-radius:3px;background:var(--line);transition:height .08s}
+.rec .wave i{background:var(--acc)}
+.recbtn{width:76px;height:76px;border-radius:50%;background:var(--acc);display:grid;place-items:center;margin:0 auto;border:5px solid var(--line)}
+.recbtn span{width:26px;height:26px;background:var(--acc-ink);border-radius:50%;transition:.15s}
+.rec .recbtn span{border-radius:6px;width:24px;height:24px}
+.time{text-align:center;font-variant-numeric:tabular-nums;font-size:1.1rem}
+.sw{width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--teal)}
+.sw.on::after{inset-inline-start:23px}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--bg);font-size:1.3rem;flex:none}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:460px}
+nav button{flex:1;padding:12px 4px 10px;font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font-size:1.3rem;font-weight:400}
+nav button.on{color:var(--acc);font-weight:700}
+.note{font-size:.82rem;color:var(--muted);margin-top:8px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav><div id="nav"></div></nav>
+<script>
+var S={tab:'today',done:[false,false],cur:0,busy:false,err:'',taste:['مظلات سيارات','سواتر خصوصية'],gen:-1,
+acc:{'يوتيوب':true,'تيك توك':true,'إنستغرام':false},
+tools:{'Claude':true,'Runway':false,'ElevenLabs':false,'CapCut':false}};
+var TASTES=['مظلات سيارات','سواتر خصوصية','مظلات حدائق','مظلات مدارس','تركيب وصيانة','أسعار وعروض'];
+var SCRIPTS=[
+'السلام عليكم. سيارتك تحت الشمس كل يوم؟ الحرارة تتلف الطلاء والداخلية بسرعة. مظلة سيارات جيدة تحميها وتخلي الجو أبرد بدرجات. اليوم بوريكم وش تختارون قبل لا تشترون.',
+'اختاروا قماش يتحمل الشمس، وهيكل حديد مدهون ضد الصدأ، وركبوها عند مختص يضمن التثبيت. وإذا عجبكم الفيديو تابعونا، وبكرة نتكلم عن سواتر الخصوصية.'];
+var IDEAS=['3 أخطاء تتلف مظلة سيارتك بسرعة'];
+var rec={on:false,t:0,timer:null,scroll:null,stream:null,ctx:null,an:null,anim:null,demo:false};
+
+function go(t){S.tab=t;draw()}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function nav(){
+ var T=[['today','🏠','اليوم'],['record','🎙️','التسجيل'],['links','🔗','الربط']];
+ document.getElementById('nav').innerHTML=T.map(function(x){return '<button class="'+(S.tab==x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')"><b>'+x[1]+'</b>'+x[2]+'</button>'}).join('');
+}
+function today(){
+ var n=S.done.filter(Boolean).length;
+ var h='<p class="muted">الأحد</p><h1>فيديو اليوم</h1>';
+ h+='<div class="card idea"><p class="muted">فكرة مقترحة حسب ذوقك</p><p style="font-weight:500;font-size:1.1rem;margin-top:4px">'+esc(IDEAS[0])+'</p><button class="btn ghost" style="margin-top:12px" '+(S.busy?'disabled':'')+' onclick="newIdea()">'+(S.busy?'جارٍ كتابة الفكرة...':'اقترح فكرة جديدة بالذكاء الاصطناعي')+'</button>'+(S.err?'<p class="note">'+esc(S.err)+'</p>':'')+'</div>';
+ h+='<h2>ذوقك</h2><div class="chips">'+TASTES.map(function(t){return '<button class="chip '+(S.taste.indexOf(t)>-1?'on':'')+'" onclick="taste(\''+t+'\')">'+t+'</button>'}).join('')+'</div>';
+ h+='<h2>مطلوب منك اليوم ('+n+' من 2)</h2>';
+ for(var i=0;i<2;i++){
+  h+='<button class="card task" onclick="openRec('+i+')"><span class="dot '+(S.done[i]?'done':'')+'">'+(S.done[i]?'✓':i+1)+'</span><span class="grow"><b>تسجيل صوتي '+(i==0?'الأول':'الثاني')+'</b><br><span class="muted">'+(S.done[i]?'تم التسجيل':'نحو 20 ثانية')+'</span></span><span class="muted">‹</span></button>';
+ }
+ if(n==2){
+  var st=['توليد مشاهد الفيديو','دمج صوتك مع المشاهد','النشر على حساباتك المربوطة'];
+  h+='<h2>تجهيز الفيديو</h2><div class="card"><ul class="steps">'+st.map(function(s,i){
+   var c=S.gen>i?'ok':(S.gen==i?'on':'');
+   return '<li class="'+c+'"><span>'+(S.gen>i?'✓':(S.gen==i?'⏳':'○'))+'</span>'+s+'</li>'}).join('')+'</ul>';
+  if(S.gen<0)h+='<button class="btn" style="margin-top:10px" onclick="gen()">جهّز الفيديو وانشره</button>';
+  if(S.gen>=3)h+='<p style="margin-top:10px;color:var(--teal);font-weight:500">تم النشر. هذا نموذج تجريبي ولم يُنشر شيء فعلياً.</p>';
+  h+='</div>';
+ }else h+='<p class="muted">سجّل الصوتين ليبدأ التجهيز.</p>';
+ return h;
+}
+function taste(t){var i=S.taste.indexOf(t);if(i>-1)S.taste.splice(i,1);else S.taste.push(t);draw()}
+function gen(){S.gen=0;draw();var k=setInterval(function(){S.gen++;draw();if(S.gen>=3)clearInterval(k)},1500)}
+async function newIdea(){
+ if(S.busy)return;S.busy=true;S.err='';draw();
+ try{
+  var key='';try{key=localStorage.getItem('akey')||''}catch(e){}
+  if(!key)throw new Error('أضف مفتاح Anthropic من تبويب الربط أولاً.');
+  var p='أنت كاتب محتوى فيديوهات قصيرة بالعربية بلهجة خليجية بسيطة لشركة تبيع وتركب المظلات والسواتر. مواضيع المتابع المفضلة: '+S.taste.join('، ')+'. الفكرة الحالية (لا تكررها): '+IDEAS[0]+'. اقترح فكرة فيديو جديدة مفيدة للعميل، واكتب نصين متتاليين للتسجيل، كل نص نحو 40 كلمة، بنبرة صوت طبيعية وبدون وعود مبالغ فيها ولا أرقام أسعار. أعد JSON فقط بهذا الشكل: {"idea":"...","script1":"...","script2":"..."}';
+  var resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:1000,messages:[{role:'user',content:p}]})});
+  if(!resp.ok)throw new Error('تعذر الاتصال. تأكد من المفتاح ('+resp.status+').');
+  var dj=await resp.json();var tx=(dj.content||[]).map(function(c){return c.text||''}).join('').replace(/```json|```/g,'').trim();
+  var r=JSON.parse(tx);
+  if(!r||!r.idea||!r.script1||!r.script2)throw new Error('الرد غير مكتمل. حاول مرة ثانية.');
+  IDEAS[0]=String(r.idea);SCRIPTS[0]=String(r.script1);SCRIPTS[1]=String(r.script2);
+  S.done=[false,false];S.gen=-1;
+ }catch(e){S.err=(e&&e.code==='not_granted')?'لم تتم الموافقة على استخدام Claude.':((e&&e.message)||'تعذر الاقتراح الآن.')}
+ S.busy=false;draw();
+}
+function openRec(i){S.cur=i;go('record')}
+function recView(){
+ var i=S.cur;
+ var h='<h1>تسجيل '+(i==0?'الأول':'الثاني')+'</h1><p class="muted">اقرأ النص وهو ينزل تلقائياً. ثم اضغط للتسجيل.</p><div style="height:12px"></div>';
+ h+='<div class="tele" id="tele">'+esc(SCRIPTS[i])+'<div style="height:40vh"></div></div>';
+ h+='<div class="wave" id="wave">'+new Array(25).join('<i></i>')+'</div>';
+ h+='<div class="time" id="time">0:00</div><div style="height:12px"></div>';
+ h+='<button class="recbtn" id="rb" aria-label="تسجيل" onclick="toggle()"><span></span></button>';
+ h+='<p class="note" id="rnote">'+(S.done[i]?'تم حفظ هذا التسجيل. يمكنك إعادته.':'اضغط الزر الدائري لبدء التسجيل')+'</p>';
+ h+='<div style="height:14px"></div><div class="row"><button class="btn ghost" onclick="openRec('+(1-i)+')">'+(i==0?'إلى التسجيل الثاني':'إلى التسجيل الأول')+'</button></div>';
+ return h;
+}
+function toggle(){rec.on?stop(true):start()}
+function start(){
+ rec.on=true;rec.t=0;document.getElementById('app').classList.add('rec');
+ document.getElementById('tele').scrollTop=0;
+ document.getElementById('rnote').textContent='جارٍ التسجيل... اضغط للإيقاف';
+ rec.timer=setInterval(function(){rec.t++;var e=document.getElementById('time');if(e)e.textContent=Math.floor(rec.t/60)+':'+('0'+rec.t%60).slice(-2)},1000);
+ rec.scroll=setInterval(function(){var e=document.getElementById('tele');if(e)e.scrollTop+=1},50);
+ var bars=document.querySelectorAll('#wave i');
+ function paint(f){bars.forEach(function(b,k){b.style.height=f(k)+'px'})}
+ function demo(){rec.demo=true;rec.anim=setInterval(function(){paint(function(){return 6+Math.random()*40})},110);
+  var n=document.getElementById('rnote');if(n)n.textContent='وضع تجريبي: لم يُستخدم الميكروفون. اضغط للإيقاف'}
+ try{
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+   if(!rec.on){s.getTracks().forEach(function(t){t.stop()});return}
+   rec.stream=s;rec.ctx=new (window.AudioContext||window.webkitAudioContext)();
+   rec.an=rec.ctx.createAnalyser();rec.an.fftSize=64;rec.ctx.createMediaStreamSource(s).connect(rec.an);
+   var d=new Uint8Array(rec.an.frequencyBinCount);
+   rec.anim=setInterval(function(){rec.an.getByteFrequencyData(d);paint(function(k){return 6+d[k%d.length]/255*46})},80);
+  }).catch(demo);
+ }catch(e){demo()}
+}
+function stop(save){
+ rec.on=false;clearInterval(rec.timer);clearInterval(rec.scroll);clearInterval(rec.anim);
+ if(rec.stream){rec.stream.getTracks().forEach(function(t){t.stop()});rec.stream=null}
+ if(rec.ctx){try{rec.ctx.close()}catch(e){}rec.ctx=null}
+ var a=document.getElementById('app');if(a)a.classList.remove('rec');
+ if(save){S.done[S.cur]=true;draw()}
+}
+function links(){
+ var h='<h1>الربط</h1><p class="muted">اربط حساباتك وأدواتك ليعمل التطبيق نيابة عنك.</p><h2>حسابات التواصل</h2>';
+ var ic={'يوتيوب':'▶️','تيك توك':'🎵','إنستغرام':'📷','Claude':'✨','Runway':'🎬','ElevenLabs':'🗣️','CapCut':'✂️'};
+ function list(o,k){return Object.keys(o).map(function(n){return '<button class="card row" style="width:100%;margin-bottom:10px;text-align:start" onclick="sw(\''+k+'\',\''+n+'\')"><span class="ic">'+ic[n]+'</span><span class="grow"><b>'+n+'</b><br><span class="muted">'+(o[n]?'مربوط':'غير مربوط')+'</span></span><span class="sw '+(o[n]?'on':'')+'"></span></button>'}).join('')}
+ h+=list(S.acc,'acc')+'<h2>أدوات الذكاء الاصطناعي والمونتاج</h2>'+list(S.tools,'tools');
+ h+=keybox();h+='<p class="note">في النسخة الحقيقية يتم الربط عبر تسجيل دخول رسمي (OAuth).</p>';
+ return h;
+}
+function keybox(){var k='';try{k=localStorage.getItem('akey')||''}catch(e){}
+ return '<h2>مفتاح Anthropic</h2><div class="card"><p class="muted">يُحفظ على جوالك فقط، ويُستخدم لتوليد الأفكار. أنشئ مفتاحاً بحد صرف منخفض.</p><input id="kin" type="password" dir="ltr" placeholder="sk-ant-..." style="width:100%;margin:10px 0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit"><button class="btn" onclick="saveKey()">حفظ المفتاح</button><p class="note">'+(k?'المفتاح محفوظ':'لا يوجد مفتاح')+'</p></div>'}
+function saveKey(){var v=document.getElementById('kin').value.trim();try{localStorage.setItem('akey',v)}catch(e){}draw()}
+function sw(k,n){S[k][n]=!S[k][n];draw()}
+function draw(){
+ if(rec.on)stop(false);
+ var v={today:today,record:recView,links:links}[S.tab]();
+ document.getElementById('app').innerHTML=v;nav();window.scrollTo(0,0);
+}
+draw();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>
